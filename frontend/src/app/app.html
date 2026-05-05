@@ -1,0 +1,107 @@
+<main>
+  <h1>Gestión de Artículos</h1>
+  <p>Frontend Angular básico conectado al backend Node/Express</p>
+
+  @if (mensaje) {
+    <p>{{ mensaje }}</p>
+  }
+
+  @if (error) {
+    <p>{{ error }}</p>
+  }
+
+  <section>
+    <h2>Crear artículo</h2>
+    <form (ngSubmit)="crearArticulo()">
+      <p>
+        <label for="titulo">Título:</label><br />
+        <input id="titulo" type="text" name="titulo" [(ngModel)]="nuevoArticulo.titulo" />
+      </p>
+
+      <p>
+        <label for="descripcion">Descripción:</label><br />
+        <textarea id="descripcion" name="descripcion" [(ngModel)]="nuevoArticulo.descripcion"></textarea>
+      </p>
+
+      <p>
+        <label for="precio">Precio:</label><br />
+        <input id="precio" type="number" name="precio" [(ngModel)]="nuevoArticulo.precio" />
+      </p>
+
+      <p>
+        <label for="categoria">Categoría:</label><br />
+        <select id="categoria" name="categoria" [(ngModel)]="nuevoArticulo.categoria">
+          @for (categoria of categorias; track categoria) {
+            <option [value]="categoria">{{ categoria }}</option>
+          }
+        </select>
+      </p>
+
+      <p>
+        <label for="imagen">Imagen (opcional):</label><br />
+        <input id="imagen" type="file" name="imagen" (change)="onFileSelected($event)" />
+      </p>
+
+      <button type="submit">Guardar artículo</button>
+    </form>
+  </section>
+
+  <hr />
+
+  <section>
+    <h2>Listado de artículos</h2>
+    <button type="button" (click)="cargarArticulos()">Recargar listado</button>
+
+    @if (cargando) {
+      <p>Cargando...</p>
+    } @else {
+      <ul>
+        @for (articulo of articulos; track articulo._id) {
+          <li>
+            <strong>{{ articulo.titulo }}</strong> -
+            {{ articulo.categoria }} -
+            {{ articulo.precio }}
+            <button type="button" (click)="seleccionarArticulo(articulo._id)">Ver detalle</button>
+            <button type="button" (click)="eliminarArticulo(articulo._id)">Eliminar</button>
+          </li>
+        } @empty {
+          <li>No hay artículos registrados.</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <hr />
+
+  <section>
+    <h2>Detalle y actualización</h2>
+    @if (articuloSeleccionado; as detalle) {
+      <p><strong>ID:</strong> {{ detalle._id }}</p>
+      <p><strong>Título:</strong> {{ detalle.titulo }}</p>
+      <p><strong>Categoría:</strong> {{ detalle.categoria }}</p>
+      <p><strong>Descripción actual:</strong> {{ detalle.descripcion || 'Sin descripción' }}</p>
+      <p><strong>Precio actual:</strong> {{ detalle.precio }}</p>
+
+      @if (detalle.imagen) {
+        <p><strong>Imagen:</strong> {{ detalle.imagen }}</p>
+        <img [src]="getImagenUrl(detalle.imagen)" alt="Imagen del artículo" width="220" />
+      }
+
+      <form (ngSubmit)="actualizarArticulo(detalle._id)">
+        <p>
+          <label for="editarPrecio">Nuevo precio:</label><br />
+          <input id="editarPrecio" type="number" name="editarPrecio" [(ngModel)]="edicion.precio" />
+        </p>
+
+        <p>
+          <label for="editarDescripcion">Nueva descripción:</label><br />
+          <textarea id="editarDescripcion" name="editarDescripcion" [(ngModel)]="edicion.descripcion"></textarea>
+        </p>
+
+        <button type="submit">Actualizar artículo</button>
+      </form>
+    } @else {
+      <p>Selecciona un artículo para ver su detalle.</p>
+    }
+  </section>
+</main>
